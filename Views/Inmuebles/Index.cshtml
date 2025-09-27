@@ -1,0 +1,173 @@
+@model pc2brandon.Models.ViewModels.CatalogoViewModel
+@{
+    ViewData["Title"] = "Catálogo de Inmuebles";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Filtros</h5>
+                </div>
+                <div class="card-body">
+                    <form method="get" asp-action="Index">
+                        <input type="hidden" asp-for="Filtros.Pagina" value="1" />
+                        
+                        <div class="mb-3">
+                            <label asp-for="Filtros.Ciudad" class="form-label">Ciudad</label>
+                            <input asp-for="Filtros.Ciudad" class="form-control" placeholder="Buscar por ciudad..." />
+                            <span asp-validation-for="Filtros.Ciudad" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Filtros.Tipo" class="form-label">Tipo de Inmueble</label>
+                            <select asp-for="Filtros.Tipo" class="form-select">
+                                <option value="">Todos los tipos</option>
+                                <option value="0">Departamento</option>
+                                <option value="1">Casa</option>
+                                <option value="2">Oficina</option>
+                                <option value="3">Local</option>
+                            </select>
+                            <span asp-validation-for="Filtros.Tipo" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Rango de Precio</label>
+                            <div class="row">
+                                <div class="col-6">
+                                    <input asp-for="Filtros.PrecioMin" class="form-control" placeholder="Mín." step="1000" type="number" />
+                                    <span asp-validation-for="Filtros.PrecioMin" class="text-danger"></span>
+                                </div>
+                                <div class="col-6">
+                                    <input asp-for="Filtros.PrecioMax" class="form-control" placeholder="Máx." step="1000" type="number" />
+                                    <span asp-validation-for="Filtros.PrecioMax" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Filtros.DormitoriosMin" class="form-label">Dormitorios mínimos</label>
+                            <select asp-for="Filtros.DormitoriosMin" class="form-select">
+                                <option value="">Cualquier cantidad</option>
+                                <option value="1">1 o más</option>
+                                <option value="2">2 o más</option>
+                                <option value="3">3 o más</option>
+                                <option value="4">4 o más</option>
+                            </select>
+                            <span asp-validation-for="Filtros.DormitoriosMin" class="text-danger"></span>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100">Buscar</button>
+                        <a href="@Url.Action("Index")" class="btn btn-secondary w-100 mt-2">Limpiar Filtros</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-9">
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div asp-validation-summary="All" class="alert alert-danger"></div>
+            }
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2>Catálogo de Inmuebles</h2>
+                <small class="text-muted">@Model.TotalInmuebles inmueble(s) encontrado(s)</small>
+            </div>
+
+            @if (Model.Inmuebles.Any())
+            {
+                <div class="row">
+                    @foreach (var inmueble in Model.Inmuebles)
+                    {
+                        <div class="col-md-6 col-lg-4 mb-4">
+                            <div class="card h-100">
+                                @if (!string.IsNullOrEmpty(inmueble.Imagen))
+                                {
+                                    <img src="@inmueble.Imagen" class="card-img-top" alt="@inmueble.Titulo" style="height: 200px; object-fit: cover;">
+                                }
+                                else
+                                {
+                                    <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                                        <span class="text-muted">Sin imagen</span>
+                                    </div>
+                                }
+                                
+                                <div class="card-body d-flex flex-column">
+                                    <h5 class="card-title">@inmueble.Titulo</h5>
+                                    <p class="card-text">
+                                        <small class="text-muted">@inmueble.Tipo.ToString() | @inmueble.Ciudad</small><br>
+                                        <i class="fas fa-map-marker-alt"></i> @inmueble.Direccion<br>
+                                        <i class="fas fa-bed"></i> @inmueble.Dormitorios dormitorios | 
+                                        <i class="fas fa-bath"></i> @inmueble.Banos baños<br>
+                                        <i class="fas fa-ruler-combined"></i> @inmueble.MetrosCuadrados m²
+                                    </p>
+                                    <div class="mt-auto">
+                                        <h4 class="text-primary">$@inmueble.Precio.ToString("N0")</h4>
+                                        <a href="@Url.Action("Details", new { id = inmueble.Id })" class="btn btn-outline-primary w-100">Ver Detalles</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <!-- Paginación -->
+                @if (Model.TotalPaginas > 1)
+                {
+                    <nav aria-label="Paginación">
+                        <ul class="pagination justify-content-center">
+                            <li class="page-item @(!Model.TienePaginaAnterior ? "disabled" : "")">
+                                <a class="page-link" href="@Url.Action("Index", new { 
+                                    pagina = Model.Filtros.Pagina - 1,
+                                    ciudad = Model.Filtros.Ciudad,
+                                    tipo = Model.Filtros.Tipo,
+                                    precioMin = Model.Filtros.PrecioMin,
+                                    precioMax = Model.Filtros.PrecioMax,
+                                    dormitoriosMin = Model.Filtros.DormitoriosMin
+                                })">Anterior</a>
+                            </li>
+
+                            @for (int i = Math.Max(1, Model.Filtros.Pagina - 2); i <= Math.Min(Model.TotalPaginas, Model.Filtros.Pagina + 2); i++)
+                            {
+                                <li class="page-item @(i == Model.Filtros.Pagina ? "active" : "")">
+                                    <a class="page-link" href="@Url.Action("Index", new { 
+                                        pagina = i,
+                                        ciudad = Model.Filtros.Ciudad,
+                                        tipo = Model.Filtros.Tipo,
+                                        precioMin = Model.Filtros.PrecioMin,
+                                        precioMax = Model.Filtros.PrecioMax,
+                                        dormitoriosMin = Model.Filtros.DormitoriosMin
+                                    })">@i</a>
+                                </li>
+                            }
+
+                            <li class="page-item @(!Model.TienePaginaSiguiente ? "disabled" : "")">
+                                <a class="page-link" href="@Url.Action("Index", new { 
+                                    pagina = Model.Filtros.Pagina + 1,
+                                    ciudad = Model.Filtros.Ciudad,
+                                    tipo = Model.Filtros.Tipo,
+                                    precioMin = Model.Filtros.PrecioMin,
+                                    precioMax = Model.Filtros.PrecioMax,
+                                    dormitoriosMin = Model.Filtros.DormitoriosMin
+                                })">Siguiente</a>
+                            </li>
+                        </ul>
+                    </nav>
+                }
+            }
+            else
+            {
+                <div class="alert alert-info">
+                    <h4>No se encontraron inmuebles</h4>
+                    <p>No hay inmuebles que coincidan con los filtros seleccionados. Intenta cambiar los criterios de búsqueda.</p>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

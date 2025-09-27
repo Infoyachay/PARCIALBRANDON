@@ -1,0 +1,116 @@
+@model pc2brandon.Models.Inmueble
+@{
+    ViewData["Title"] = Model.Titulo;
+}
+
+<div class="container">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="@Url.Action("Index", "Home")">Inicio</a></li>
+            <li class="breadcrumb-item"><a href="@Url.Action("Index")">Catálogo</a></li>
+            <li class="breadcrumb-item active" aria-current="page">@Model.Titulo</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                @if (!string.IsNullOrEmpty(Model.Imagen))
+                {
+                    <img src="@Model.Imagen" class="card-img-top" alt="@Model.Titulo" style="height: 400px; object-fit: cover;">
+                }
+                else
+                {
+                    <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 400px;">
+                        <span class="text-muted h4">Sin imagen disponible</span>
+                    </div>
+                }
+                
+                <div class="card-body">
+                    <h1 class="card-title">@Model.Titulo</h1>
+                    <p class="lead text-primary">$@Model.Precio.ToString("N0")</p>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <h6><i class="fas fa-building"></i> Tipo:</h6>
+                            <p>@Model.Tipo.ToString()</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6><i class="fas fa-map-marker-alt"></i> Ubicación:</h6>
+                            <p>@Model.Direccion, @Model.Ciudad</p>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <h6><i class="fas fa-bed"></i> Dormitorios:</h6>
+                            <p>@Model.Dormitorios</p>
+                        </div>
+                        <div class="col-md-4">
+                            <h6><i class="fas fa-bath"></i> Baños:</h6>
+                            <p>@Model.Banos</p>
+                        </div>
+                        <div class="col-md-4">
+                            <h6><i class="fas fa-ruler-combined"></i> Área:</h6>
+                            <p>@Model.MetrosCuadrados m²</p>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <h6><i class="fas fa-code"></i> Código:</h6>
+                            <p><span class="badge bg-secondary">@Model.Codigo</span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-calendar-alt"></i> Acciones</h5>
+                </div>
+                <div class="card-body">
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <a href="@Url.Action("AgendarVisita", "Visitas", new { inmuebleId = Model.Id })" class="btn btn-primary w-100 mb-2">
+                            <i class="fas fa-calendar-plus"></i> Agendar Visita
+                        </a>
+                        <a href="@Url.Action("Reservar", "Reservas", new { inmuebleId = Model.Id })" class="btn btn-success w-100">
+                            <i class="fas fa-lock"></i> Reservar Inmueble
+                        </a>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info">
+                            <p class="mb-2">Para agendar una visita o reservar este inmueble, necesitas estar registrado.</p>
+                            <a href="@Url.Page("/Account/Login", new { area = "Identity" })" class="btn btn-primary w-100 mb-2">Iniciar Sesión</a>
+                            <a href="@Url.Page("/Account/Register", new { area = "Identity" })" class="btn btn-outline-primary w-100">Registrarse</a>
+                        </div>
+                    }
+                </div>
+            </div>
+            
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h6><i class="fas fa-info-circle"></i> Información Adicional</h6>
+                </div>
+                <div class="card-body">
+                    <small class="text-muted">
+                        <p><strong>Precio por m²:</strong> $@((Model.Precio / Model.MetrosCuadrados).ToString("N0"))</p>
+                        <p class="mb-0">Este inmueble está disponible para visitas y reservas.</p>
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row mt-4">
+        <div class="col-12">
+            <a href="@Url.Action("Index")" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Volver al Catálogo
+            </a>
+        </div>
+    </div>
+</div>

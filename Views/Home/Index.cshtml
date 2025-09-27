@@ -1,0 +1,36 @@
+﻿@{
+    ViewData["Title"] = "Portal Inmobiliario";
+}
+
+<div class="text-center">
+    <h1 class="display-4">Portal Inmobiliario</h1>
+    <p class="lead">Encuentra tu inmueble ideal</p>
+    <p>Explora nuestro catálogo de departamentos, casas, oficinas y locales comerciales.</p>
+    <a href="@Url.Action("Index", "Inmuebles")" class="btn btn-primary btn-lg">
+        <i class="fas fa-search"></i> Ver Catálogo
+    </a>
+</div>
+
+<div class="row mt-5">
+    <div class="col-md-4">
+        <div class="text-center">
+            <i class="fas fa-building fa-3x text-primary mb-3"></i>
+            <h4>Variedad de Inmuebles</h4>
+            <p>Departamentos, casas, oficinas y locales comerciales</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="text-center">
+            <i class="fas fa-calendar-alt fa-3x text-success mb-3"></i>
+            <h4>Agenda tu Visita</h4>
+            <p>Programa visitas fácilmente a los inmuebles de tu interés</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="text-center">
+            <i class="fas fa-lock fa-3x text-warning mb-3"></i>
+            <h4>Reserva Inmediata</h4>
+            <p>Reserva un inmueble por 48 horas mientras tramitas</p>
+        </div>
+    </div>
+</div>
