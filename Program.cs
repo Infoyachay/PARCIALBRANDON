@@ -23,8 +23,24 @@ builder.Services.AddIdentity<IdentityUser, IdentityRole>(options => {
 builder.Services.AddControllersWithViews();
 builder.Services.AddRazorPages();
 
-// Session
-builder.Services.AddDistributedMemoryCache();
+// Services
+builder.Services.AddScoped<pc2brandon.Services.ICacheService, pc2brandon.Services.CacheService>();
+builder.Services.AddScoped<pc2brandon.Services.IInmuebleCacheInvalidationService, pc2brandon.Services.InmuebleCacheInvalidationService>();
+
+// Session y Cache
+var redisConnectionString = builder.Configuration.GetConnectionString("Redis");
+if (!string.IsNullOrEmpty(redisConnectionString))
+{
+    builder.Services.AddStackExchangeRedisCache(options =>
+    {
+        options.Configuration = redisConnectionString;
+    });
+}
+else
+{
+    builder.Services.AddDistributedMemoryCache();
+}
+
 builder.Services.AddSession(options =>
 {
     options.IdleTimeout = TimeSpan.FromMinutes(30);

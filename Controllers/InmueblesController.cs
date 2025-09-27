@@ -3,20 +3,43 @@ using Microsoft.EntityFrameworkCore;
 using pc2brandon.Data;
 using pc2brandon.Models;
 using pc2brandon.Models.ViewModels;
+using pc2brandon.Services;
+using pc2brandon.Extensions;
+using System.Text.Json;
 
 namespace pc2brandon.Controllers
 {
     public class InmueblesController : Controller
     {
         private readonly ApplicationDbContext _context;
+        private readonly ICacheService _cacheService;
 
-        public InmueblesController(ApplicationDbContext context)
+        public InmueblesController(ApplicationDbContext context, ICacheService cacheService)
         {
             _context = context;
+            _cacheService = cacheService;
         }
 
         public async Task<IActionResult> Index(InmuebleFiltros filtros)
         {
+            // Si no hay filtros específicos, intentar recuperar de la sesión
+            if (string.IsNullOrEmpty(filtros.Ciudad) && !filtros.Tipo.HasValue && 
+                !filtros.PrecioMin.HasValue && !filtros.PrecioMax.HasValue && !filtros.DormitoriosMin.HasValue)
+            {
+                var filtrosSesion = HttpContext.Session.Get<InmuebleFiltros>(SessionKeys.FiltrosCatalogo);
+                if (filtrosSesion != null)
+                {
+                    filtros.Ciudad = filtrosSesion.Ciudad;
+                    filtros.Tipo = filtrosSesion.Tipo;
+                    filtros.PrecioMin = filtrosSesion.PrecioMin;
+                    filtros.PrecioMax = filtrosSesion.PrecioMax;
+                    filtros.DormitoriosMin = filtrosSesion.DormitoriosMin;
+                }
+            }
+
+            // Guardar filtros en sesión
+            HttpContext.Session.Set(SessionKeys.FiltrosCatalogo, filtros);
+
             // Validaciones server-side
             if (filtros.PrecioMin < 0)
             {
@@ -36,6 +59,16 @@ namespace pc2brandon.Controllers
             if (!filtros.EsRangoPrecioValido())
             {
                 ModelState.AddModelError(nameof(filtros.PrecioMax), "El precio máximo debe ser mayor o igual al precio mínimo");
+            }
+
+            // Generar clave de caché basada en filtros
+            var cacheKey = GenerarClaveFiltros(filtros);
+            
+            // Intentar obtener desde caché
+            var viewModelCached = await _cacheService.GetAsync<CatalogoViewModel>(cacheKey);
+            if (viewModelCached != null)
+            {
+                return View(viewModelCached);
             }
 
             var query = _context.Inmuebles.Where(i => i.Activo);
@@ -82,7 +115,15 @@ namespace pc2brandon.Controllers
                 TotalPaginas = totalPaginas
             };
 
+            // Cachear por 60 segundos
+            await _cacheService.SetAsync(cacheKey, viewModel, TimeSpan.FromSeconds(60));
+
             return View(viewModel);
+        }
+
+        private string GenerarClaveFiltros(InmuebleFiltros filtros)
+        {
+            return $"catalogo_{filtros.Ciudad}_{filtros.Tipo}_{filtros.PrecioMin}_{filtros.PrecioMax}_{filtros.DormitoriosMin}_{filtros.Pagina}_{filtros.TamanoPagina}";
         }
 
         public async Task<IActionResult> Details(int id)
@@ -94,6 +135,15 @@ namespace pc2brandon.Controllers
             {
                 return NotFound();
             }
+
+            // Guardar como último inmueble visitado en sesión
+            var ultimoInmueble = new UltimoInmuebleVisitado
+            {
+                Id = inmueble.Id,
+                Titulo = inmueble.Titulo,
+                FechaVisita = DateTime.Now
+            };
+            HttpContext.Session.Set(SessionKeys.UltimoInmuebleVisitado, ultimoInmueble);
 
             return View(inmueble);
         }

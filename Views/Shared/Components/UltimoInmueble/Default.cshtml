@@ -1,0 +1,11 @@
+@model pc2brandon.Extensions.UltimoInmuebleVisitado
+
+@if (Model != null)
+{
+    <li class="nav-item">
+        <a class="nav-link text-success" href="@Url.Action("Details", "Inmuebles", new { id = Model.Id })" 
+           title="Visitado el @Model.FechaVisita.ToString("dd/MM/yyyy HH:mm")">
+            <i class="fas fa-history"></i> Volver a "@Model.Titulo"
+        </a>
+    </li>
+}
