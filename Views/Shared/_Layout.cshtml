@@ -19,6 +19,13 @@
                                     <li><a class="dropdown-item" href="@Url.Action("MisReservas", "Reservas")">
                                         <i class="fas fa-lock"></i> Mis Reservas
                                     </a></li>
+                                    @if (User.IsInRole("Broker"))
+                                    {
+                                        <li><hr class="dropdown-divider"></li>
+                                        <li><a class="dropdown-item text-primary" href="@Url.Action("Index", "Home", new { area = "Broker" })">
+                                            <i class="fas fa-tachometer-alt"></i> Panel Broker
+                                        </a></li>
+                                    }
                                 </ul>
                             </li>
                         }

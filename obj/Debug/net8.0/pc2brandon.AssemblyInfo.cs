@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("pc2brandon")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+9d36e01bf8146e76b29117ba536b2eec06939826")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+924ffb86bd7561363383c6139276936c212803b3")]
 [assembly: System.Reflection.AssemblyProductAttribute("pc2brandon")]
 [assembly: System.Reflection.AssemblyTitleAttribute("pc2brandon")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
