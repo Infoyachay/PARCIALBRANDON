@@ -1,0 +1,108 @@
+@model pc2brandon.Models.ViewModels.AgendarVisitaViewModel
+@{
+    ViewData["Title"] = "Agendar Visita";
+}
+
+<div class="container">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="@Url.Action("Index", "Home")">Inicio</a></li>
+            <li class="breadcrumb-item"><a href="@Url.Action("Index", "Inmuebles")">Catálogo</a></li>
+            <li class="breadcrumb-item"><a href="@Url.Action("Details", "Inmuebles", new { id = Model.InmuebleId })">@Model.Inmueble?.Titulo</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Agendar Visita</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4><i class="fas fa-calendar-plus"></i> Agendar Visita</h4>
+                </div>
+                <div class="card-body">
+                    @if (!ViewData.ModelState.IsValid)
+                    {
+                        <div asp-validation-summary="All" class="alert alert-danger"></div>
+                    }
+
+                    <form asp-action="AgendarVisita" method="post">
+                        <input type="hidden" asp-for="InmuebleId" />
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="FechaInicio" class="form-label"></label>
+                                    <input asp-for="FechaInicio" class="form-control" type="datetime-local" />
+                                    <span asp-validation-for="FechaInicio" class="text-danger"></span>
+                                    <div class="form-text">Horario laboral: 08:00 - 19:00</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="FechaFin" class="form-label"></label>
+                                    <input asp-for="FechaFin" class="form-control" type="datetime-local" />
+                                    <span asp-validation-for="FechaFin" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Notas" class="form-label"></label>
+                            <textarea asp-for="Notas" class="form-control" rows="3" placeholder="Agregar cualquier información adicional sobre la visita..."></textarea>
+                            <span asp-validation-for="Notas" class="text-danger"></span>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="@Url.Action("Details", "Inmuebles", new { id = Model.InmuebleId })" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Cancelar
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-check"></i> Agendar Visita
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            @if (Model.Inmueble != null)
+            {
+                <div class="card">
+                    <div class="card-header">
+                        <h6><i class="fas fa-building"></i> Inmueble Seleccionado</h6>
+                    </div>
+                    <div class="card-body">
+                        @if (!string.IsNullOrEmpty(Model.Inmueble.Imagen))
+                        {
+                            <img src="@Model.Inmueble.Imagen" class="card-img-top mb-3" alt="@Model.Inmueble.Titulo" style="height: 150px; object-fit: cover;">
+                        }
+                        <h6>@Model.Inmueble.Titulo</h6>
+                        <p class="text-muted small">
+                            <i class="fas fa-map-marker-alt"></i> @Model.Inmueble.Direccion, @Model.Inmueble.Ciudad<br>
+                            <i class="fas fa-tag"></i> $@Model.Inmueble.Precio.ToString("N0")
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="card mt-3">
+                    <div class="card-body">
+                        <h6 class="text-info"><i class="fas fa-info-circle"></i> Información Important</h6>
+                        <small class="text-muted">
+                            <ul class="mb-0">
+                                <li>Las visitas solo se pueden agendar en horario laboral (08:00 - 19:00)</li>
+                                <li>La fecha debe ser futura</li>
+                                <li>No puede solaparse con otras visitas del mismo inmueble</li>
+                                <li>El estado inicial será "Solicitada"</li>
+                            </ul>
+                        </small>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

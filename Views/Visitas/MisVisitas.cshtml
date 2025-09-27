@@ -1,0 +1,89 @@
+@model List<pc2brandon.Models.Visita>
+@{
+    ViewData["Title"] = "Mis Visitas";
+}
+
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-calendar-alt"></i> Mis Visitas</h2>
+        <a href="@Url.Action("Index", "Inmuebles")" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Agendar Nueva Visita
+        </a>
+    </div>
+
+    @if (Model.Any())
+    {
+        <div class="row">
+            @foreach (var visita in Model)
+            {
+                <div class="col-md-6 mb-4">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h6 class="mb-0">@visita.Inmueble.Titulo</h6>
+                            <span class="badge bg-@(visita.Estado == EstadoVisita.Confirmada ? "success" : visita.Estado == EstadoVisita.Cancelada ? "danger" : "warning")">
+                                @visita.Estado.ToString()
+                            </span>
+                        </div>
+                        <div class="card-body">
+                            <p class="card-text">
+                                <small class="text-muted">
+                                    <i class="fas fa-map-marker-alt"></i> @visita.Inmueble.Direccion, @visita.Inmueble.Ciudad<br>
+                                    <i class="fas fa-tag"></i> $@visita.Inmueble.Precio.ToString("N0")
+                                </small>
+                            </p>
+                            
+                            <div class="mb-2">
+                                <strong><i class="fas fa-clock"></i> Fecha y Hora:</strong><br>
+                                <span class="text-primary">
+                                    @visita.FechaInicio.ToString("dd/MM/yyyy HH:mm") - @visita.FechaFin.ToString("HH:mm")
+                                </span>
+                            </div>
+
+                            @if (!string.IsNullOrEmpty(visita.Notas))
+                            {
+                                <div class="mb-2">
+                                    <strong><i class="fas fa-sticky-note"></i> Notas:</strong><br>
+                                    <span class="text-muted">@visita.Notas</span>
+                                </div>
+                            }
+
+                            <div class="d-flex justify-content-between mt-3">
+                                <a href="@Url.Action("Details", "Inmuebles", new { id = visita.InmuebleId })" class="btn btn-outline-primary btn-sm">
+                                    <i class="fas fa-eye"></i> Ver Inmueble
+                                </a>
+                                
+                                @if (visita.FechaInicio > DateTime.Now)
+                                {
+                                    <small class="text-success align-self-center">
+                                        <i class="fas fa-check-circle"></i> Próxima
+                                    </small>
+                                }
+                                else
+                                {
+                                    <small class="text-muted align-self-center">
+                                        <i class="fas fa-history"></i> Finalizada
+                                    </small>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="text-center">
+            <div class="card">
+                <div class="card-body">
+                    <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+                    <h4>No tienes visitas agendadas</h4>
+                    <p class="text-muted">Explora nuestro catálogo y agenda tu primera visita</p>
+                    <a href="@Url.Action("Index", "Inmuebles")" class="btn btn-primary">
+                        <i class="fas fa-search"></i> Ver Catálogo
+                    </a>
+                </div>
+            </div>
+        </div>
+    }
+</div>

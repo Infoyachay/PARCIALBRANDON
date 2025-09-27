@@ -1,0 +1,117 @@
+@model List<pc2brandon.Models.Reserva>
+@{
+    ViewData["Title"] = "Mis Reservas";
+}
+
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-lock"></i> Mis Reservas</h2>
+        <a href="@Url.Action("Index", "Inmuebles")" class="btn btn-success">
+            <i class="fas fa-plus"></i> Nueva Reserva
+        </a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (Model.Any())
+    {
+        <div class="row">
+            @foreach (var reserva in Model)
+            {
+                var estaActiva = reserva.EstaActiva();
+                <div class="col-md-6 mb-4">
+                    <div class="card @(estaActiva ? "border-success" : "border-secondary")">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h6 class="mb-0">@reserva.Inmueble.Titulo</h6>
+                            <span class="badge bg-@(estaActiva ? "success" : "secondary")">
+                                @(estaActiva ? "ACTIVA" : "EXPIRADA")
+                            </span>
+                        </div>
+                        <div class="card-body">
+                            <p class="card-text">
+                                <small class="text-muted">
+                                    <i class="fas fa-map-marker-alt"></i> @reserva.Inmueble.Direccion, @reserva.Inmueble.Ciudad<br>
+                                    <i class="fas fa-tag"></i> $@reserva.Inmueble.Precio.ToString("N0")
+                                </small>
+                            </p>
+                            
+                            <div class="mb-2">
+                                <strong><i class="fas fa-calendar"></i> Creada:</strong><br>
+                                <span>@reserva.FechaCreacion.ToString("dd/MM/yyyy HH:mm")</span>
+                            </div>
+
+                            <div class="mb-2">
+                                <strong><i class="fas fa-clock"></i> Expira:</strong><br>
+                                <span class="@(estaActiva ? "text-warning" : "text-muted")">
+                                    @reserva.FechaExpiracion.ToString("dd/MM/yyyy HH:mm")
+                                </span>
+                            </div>
+
+                            @if (estaActiva)
+                            {
+                                var tiempoRestante = reserva.FechaExpiracion - DateTime.UtcNow;
+                                <div class="mb-2">
+                                    <small class="text-info">
+                                        <i class="fas fa-hourglass-half"></i> 
+                                        Tiempo restante: @((int)tiempoRestante.TotalHours)h @tiempoRestante.Minutes min
+                                    </small>
+                                </div>
+                            }
+
+                            <div class="d-flex justify-content-between mt-3">
+                                <a href="@Url.Action("Details", "Inmuebles", new { id = reserva.InmuebleId })" class="btn btn-outline-primary btn-sm">
+                                    <i class="fas fa-eye"></i> Ver Inmueble
+                                </a>
+                                
+                                @if (estaActiva)
+                                {
+                                    <form asp-action="Cancelar" asp-route-id="@reserva.Id" method="post" style="display: inline;">
+                                        <button type="submit" class="btn btn-outline-danger btn-sm" 
+                                                onclick="return confirm('¿Estás seguro de que quieres cancelar esta reserva?')">
+                                            <i class="fas fa-times"></i> Cancelar
+                                        </button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <small class="text-muted align-self-center">
+                                        <i class="fas fa-history"></i> Finalizada
+                                    </small>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="text-center">
+            <div class="card">
+                <div class="card-body">
+                    <i class="fas fa-lock-open fa-3x text-muted mb-3"></i>
+                    <h4>No tienes reservas</h4>
+                    <p class="text-muted">Reserva un inmueble para bloquearlo por 48 horas mientras tramitas</p>
+                    <a href="@Url.Action("Index", "Inmuebles")" class="btn btn-success">
+                        <i class="fas fa-search"></i> Ver Catálogo
+                    </a>
+                </div>
+            </div>
+        </div>
+    }
+</div>

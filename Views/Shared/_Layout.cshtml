@@ -6,6 +6,22 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Inmuebles" asp-action="Index">Catálogo</a>
                         </li>
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle text-dark" href="#" role="button" data-bs-toggle="dropdown">
+                                    <i class="fas fa-user"></i> Mi Cuenta
+                                </a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" href="@Url.Action("MisVisitas", "Visitas")">
+                                        <i class="fas fa-calendar-alt"></i> Mis Visitas
+                                    </a></li>
+                                    <li><a class="dropdown-item" href="@Url.Action("MisReservas", "Reservas")">
+                                        <i class="fas fa-lock"></i> Mis Reservas
+                                    </a></li>
+                                </ul>
+                            </li>
+                        }
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
                         </li>

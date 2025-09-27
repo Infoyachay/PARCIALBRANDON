@@ -131,3 +131,4 @@ C:\Users\rs_va\OneDrive\Desktop\pc2brandon\obj\Debug\net8.0\refint\pc2brandon.dl
 C:\Users\rs_va\OneDrive\Desktop\pc2brandon\obj\Debug\net8.0\pc2brandon.pdb
 C:\Users\rs_va\OneDrive\Desktop\pc2brandon\obj\Debug\net8.0\pc2brandon.genruntimeconfig.cache
 C:\Users\rs_va\OneDrive\Desktop\pc2brandon\obj\Debug\net8.0\ref\pc2brandon.dll
+C:\Users\rs_va\OneDrive\Desktop\pc2brandon\obj\Debug\net8.0\pc2brandon.sourcelink.json

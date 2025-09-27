@@ -1,0 +1,108 @@
+@model pc2brandon.Models.ViewModels.ReservarViewModel
+@{
+    ViewData["Title"] = "Reservar Inmueble";
+}
+
+<div class="container">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="@Url.Action("Index", "Home")">Inicio</a></li>
+            <li class="breadcrumb-item"><a href="@Url.Action("Index", "Inmuebles")">Catálogo</a></li>
+            <li class="breadcrumb-item"><a href="@Url.Action("Details", "Inmuebles", new { id = Model.InmuebleId })">@Model.Inmueble?.Titulo</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Reservar</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4><i class="fas fa-lock"></i> Reservar Inmueble</h4>
+                </div>
+                <div class="card-body">
+                    @if (Model.TieneReservaActiva)
+                    {
+                        <div class="alert alert-warning">
+                            <h5><i class="fas fa-exclamation-triangle"></i> Inmueble ya reservado</h5>
+                            <p>Este inmueble ya tiene una reserva activa y no está disponible para nuevas reservas en este momento.</p>
+                            <a href="@Url.Action("Details", "Inmuebles", new { id = Model.InmuebleId })" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Volver al Inmueble
+                            </a>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info">
+                            <h5><i class="fas fa-info-circle"></i> Información de la Reserva</h5>
+                            <ul class="mb-0">
+                                <li><strong>Duración:</strong> 48 horas desde el momento de la confirmación</li>
+                                <li><strong>Expira:</strong> @Model.FechaExpiracion.ToString("dd/MM/yyyy HH:mm")</li>
+                                <li><strong>Propósito:</strong> Tiempo para tramitar documentación</li>
+                                <li><strong>Cancelación:</strong> Puedes cancelar la reserva en cualquier momento</li>
+                            </ul>
+                        </div>
+
+                        <form asp-action="Reservar" method="post">
+                            <input type="hidden" asp-for="InmuebleId" />
+                            
+                            <div class="d-flex justify-content-between">
+                                <a href="@Url.Action("Details", "Inmuebles", new { id = Model.InmuebleId })" class="btn btn-secondary">
+                                    <i class="fas fa-arrow-left"></i> Cancelar
+                                </a>
+                                <button type="submit" class="btn btn-success">
+                                    <i class="fas fa-check"></i> Confirmar Reserva
+                                </button>
+                            </div>
+                        </form>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            @if (Model.Inmueble != null)
+            {
+                <div class="card">
+                    <div class="card-header">
+                        <h6><i class="fas fa-building"></i> Inmueble a Reservar</h6>
+                    </div>
+                    <div class="card-body">
+                        @if (!string.IsNullOrEmpty(Model.Inmueble.Imagen))
+                        {
+                            <img src="@Model.Inmueble.Imagen" class="card-img-top mb-3" alt="@Model.Inmueble.Titulo" style="height: 150px; object-fit: cover;">
+                        }
+                        <h6>@Model.Inmueble.Titulo</h6>
+                        <p class="text-muted small">
+                            <i class="fas fa-map-marker-alt"></i> @Model.Inmueble.Direccion, @Model.Inmueble.Ciudad<br>
+                            <i class="fas fa-tag"></i> $@Model.Inmueble.Precio.ToString("N0")<br>
+                            <i class="fas fa-bed"></i> @Model.Inmueble.Dormitorios dormitorios |
+                            <i class="fas fa-bath"></i> @Model.Inmueble.Banos baños<br>
+                            <i class="fas fa-ruler-combined"></i> @Model.Inmueble.MetrosCuadrados m²
+                        </p>
+                    </div>
+                </div>
+                
+                @if (!Model.TieneReservaActiva)
+                {
+                    <div class="card mt-3">
+                        <div class="card-body">
+                            <h6 class="text-success"><i class="fas fa-shield-alt"></i> Beneficios de Reservar</h6>
+                            <small class="text-muted">
+                                <ul class="mb-0">
+                                    <li>Bloqueas el inmueble por 48 horas</li>
+                                    <li>Nadie más puede reservarlo durante este tiempo</li>
+                                    <li>Tienes tiempo para tramitar documentos</li>
+                                    <li>Puedes cancelar sin penalización</li>
+                                </ul>
+                            </small>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
